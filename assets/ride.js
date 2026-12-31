@@ -1,0 +1,57 @@
+// 역별 이용객: 번호가 붙은 묶음 하나하나를 따로 빼거나 넣을 수 있습니다
+const num = v => Number(v).toLocaleString('ko-KR');
+const chg = d => d == null ? '-' : `${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${Math.abs(d)}%`;
+const WD = '일월화수목금토';
+const block = (n, title, note, body) => `<div class="rb" id="ride${n}"><h3><i>${n}</i>${title}${note ? `<small>${note}</small>` : ''}</h3>${body}</div>`;
+const heat = (v, max) => { const t = max ? v / max : 0; return `background:rgb(${Math.round(240 - 229 * t)},${Math.round(245 - 154 * t)},${Math.round(253 - 42 * t)});color:${t > .52 ? '#fff' : '#1B2433'}`; };
+const barRow = (name, share, text) => `<tr><td><b>${esc(name)}</b></td><td class="bar-c"><i style="width:calc((100% - 86px) * ${Math.max(0, share).toFixed(3)})"></i><span>${text}</span></td></tr>`;
+
+function rideHtml(r) {
+  const out = [], D = r.days || [], M = r.month, sum = d => d.t.reduce((a, b) => a + b, 0);
+  const best = D.length ? D.reduce((a, d) => sum(d) > sum(a) ? d : a) : null, low = D.length ? D.reduce((a, d) => sum(d) < sum(a) ? d : a) : null;
+  out.push(block(1, '한눈에 보기', r.label, `<dl class="facts"><div><dt>12개 역 이용객</dt><dd>${num(r.total)}명</dd></div><div><dt>지난주 같은 요일보다</dt><dd>${chg(r.diff)}</dd></div>${r.avg ? `<div><dt>최근 ${r.avgDays}일 평균</dt><dd>${num(r.avg)}명</dd></div><div><dt>가장 많았던 날</dt><dd>${best.d}(${WD[best.dow]}) ${num(sum(best))}명</dd></div><div><dt>가장 적었던 날</dt><dd>${low.d}(${WD[low.dow]}) ${num(sum(low))}명</dd></div>` : ''}${r.revenue ? `<div><dt>추정 운임수입</dt><dd>${num(r.revenue)}원</dd></div>` : ''}</dl>${r.revenue ? `<p class="muted">추정 운임수입은 유료 승차 인원 × ${num(r.fare)}원으로 계산한 값이라 실제 수입과 다릅니다.</p>` : ''}`));
+  const max = Math.max(...r.rows.map(x => x.total));
+  out.push(block(2, '역별 승차·하차', r.label, `<div class="scroll"><table class="ride"><tr><th>역</th><th>승차</th><th>하차</th><th class="bar-h">합계</th><th>지난주 대비</th>${r.revenue ? '<th>추정 운임</th>' : ''}</tr>${r.rows.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${num(x.on)}</td><td>${num(x.off)}</td><td class="bar-c"><i style="width:calc((100% - 72px) * ${(x.total / max).toFixed(3)})"></i><span>${num(x.total)}</span></td><td>${chg(x.diff)}</td>${r.revenue ? `<td>${num(x.revenue)}원</td>` : ''}</tr>`).join('')}</table></div>`));
+  if (D.length) {
+    out.push(block(3, '날짜별 추이', `최근 ${D.length}일`, `<label class="pickst">역 고르기 <select class="t" id="dSel"><option value="-1">12개 역 합계</option>${r.names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select></label><div class="plot" id="dPlot"></div><details><summary>표로 보기</summary><div class="scroll" id="dTab"></div></details>`));
+    const g = r.names.map((_, s) => [1, 2, 3, 4, 5, 6, 0].map(w => { const x = D.filter(d => (d.hol ? 0 : d.dow) === w); return x.length ? x.reduce((a, d) => a + d.t[s], 0) / x.length : 0; }));
+    out.push(block(4, '요일별 평균', '역마다 가장 붐비는 요일이 진한 색 · 공휴일은 일요일에 포함', `<div class="scroll"><table class="heat"><tr><th>역</th>${'월화수목금토일'.split('').map(x => `<th>${x}</th>`).join('')}</tr>${r.names.map((n, s) => `<tr><td><b>${esc(n)}</b></td>${g[s].map(v => `<td style="${heat(v, Math.max(...g[s]))}">${num(Math.round(v))}</td>`).join('')}</tr>`).join('')}</table></div>`));
+  }
+  if (M) {
+    out.push(block(5, '시간대별 붐비는 정도', `${M.label} 하루 평균 · 역마다 가장 붐비는 시간이 진한 색`, `<div class="scroll"><table class="heat small"><tr><th>역</th>${M.hours.map(h => `<th>${h}시</th>`).join('')}</tr>${M.rows.map(x => { const v = x.on.map((a, i) => a + x.off[i]), m = Math.max(...v); return `<tr><td><b>${esc(x.name)}</b></td>${v.map(a => `<td style="${heat(a, m)}">${num(a)}</td>`).join('')}</tr>`; }).join('')}</table></div>`));
+    out.push(block(6, '출근역일까 퇴근역일까', `${M.label} 하루 평균 · 시간대별 타는 사람과 내리는 사람`, `<label class="pickst">역 고르기 <select class="t" id="hSel">${M.rows.map((x, i) => `<option value="${i}"${x.name === '송도역' ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><p class="lg"><span><i style="background:#0B5BD3"></i>타는 사람</span><span><i style="background:#D9680B"></i>내리는 사람</span></p><div class="plot" id="hPlot"></div><p id="hSay" class="muted"></p>`));
+    const f = M.rows.map(x => [x.name, x.free / (x.paid + x.free)]).sort((a, b) => b[1] - a[1]);
+    out.push(block(7, '무료 승차 비율', `${M.label} · 경로·장애인 등 운임 없이 탄 비율`, `<table class="ride two-c">${f.map(x => barRow(x[0], x[1] / f[0][1], Math.round(x[1] * 100) + '%')).join('')}</table>`));
+    const y = M.rows.filter(x => x.year != null).sort((a, b) => b.year - a.year);
+    if (y.length) out.push(block(8, '작년 같은 달과 비교', `${M.label} 승하차 인원`, `<table class="ride two-c"><tr><th>역</th><th>작년보다</th></tr>${y.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${chg(x.year)}</td></tr>`).join('')}</table>`));
+  }
+  return out.join('') + '<p class="muted" style="margin-top:20px">교통카드 승하차 기준입니다. 날짜별 자료는 3일 전까지, 시간대별·유무료 자료는 지난달까지 공개됩니다. 자료: 서울 열린데이터광장</p>';
+}
+
+function mountRide(r) {
+  const D = r.days || [], M = r.month;
+  const nice = m => { const p = Math.pow(10, Math.floor(Math.log10(m))), k = m / p; return (k <= 1 ? 1 : k <= 1.5 ? 1.5 : k <= 2 ? 2 : k <= 3 ? 3 : k <= 5 ? 5 : k <= 7.5 ? 7.5 : 10) * p; };
+  const axis = (W, H, L, B, T, top) => [0, .5, 1].map(t => { const y = H - B - (H - B - T) * t; return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#DDE3EC"/><text x="${L - 8}" y="${y + 5}" text-anchor="end">${num(Math.round(top * t))}</text>`; }).join('');
+  if ($('#dSel')) {
+    const draw = () => {
+      const s = +$('#dSel').value, v = D.map(d => s < 0 ? d.t.reduce((a, b) => a + b, 0) : d.t[s]), W = Math.max(300, $('#dPlot').clientWidth), H = 270, L = 62, B = 44, T = 14, top = nice(Math.max(...v)), st = (W - L - 26) / (D.length - 1);
+      const x = i => L + 6 + i * st, y = a => H - B - (H - B - T) * a / top, off = d => d.hol || d.dow === 0 || d.dow === 6;
+      $('#dPlot').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="날짜별 이용객 추이">${D.map((d, i) => off(d) ? `<rect x="${x(i) - st / 2}" y="${T}" width="${st}" height="${H - B - T}" fill="#F3F5F9"/>` : '').join('')}${axis(W, H, L, B, T, top)}<polyline fill="none" stroke="#0B5BD3" stroke-width="2.5" stroke-linejoin="round" points="${v.map((a, i) => x(i) + ',' + y(a)).join(' ')}"/>${D.map((d, i) => (W > 620 ? i % 3 === 0 : i % 7 === 0) ? `<text x="${x(i)}" y="${H - 22}" text-anchor="middle">${d.d}</text><text x="${x(i)}" y="${H - 5}" text-anchor="middle">${WD[d.dow]}</text>` : '').join('')}<g class="cur" visibility="hidden"><line y1="${T}" y2="${H - B}" stroke="#0A1F44"/><circle r="6" fill="#0B5BD3" stroke="#fff" stroke-width="2"/></g></svg><div class="tip" hidden></div>`;
+      const svg = $('#dPlot svg'), cur = $('.cur', svg), tip = $('#dPlot .tip');
+      svg.onpointermove = svg.onpointerdown = e => { const i = Math.max(0, Math.min(D.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L - 6) / st))), d = D[i]; cur.setAttribute('visibility', 'visible'); $('line', cur).setAttribute('x1', x(i)); $('line', cur).setAttribute('x2', x(i)); $('circle', cur).setAttribute('cx', x(i)); $('circle', cur).setAttribute('cy', y(v[i])); tip.hidden = false; tip.innerHTML = `${d.d} ${WD[d.dow]}요일${d.hol ? ' 공휴일' : ''}<b>${num(v[i])}명</b>`; tip.style.left = Math.min(W - 130, Math.max(0, x(i) - 60)) + 'px'; };
+      svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+      $('#dTab').innerHTML = `<table><tr><th>날짜</th><th>이용객</th></tr>${D.map((d, i) => `<tr><td>${d.d} ${WD[d.dow]}${d.hol ? ' (공휴일)' : ''}</td><td>${num(v[i])}</td></tr>`).reverse().join('')}</table>`;
+    };
+    $('#dSel').onchange = draw; draw(); addEventListener('resize', draw);
+  }
+  if ($('#hSel')) {
+    const draw = () => {
+      const x0 = M.rows[+$('#hSel').value], W = Math.max(300, $('#hPlot').clientWidth), H = 260, L = 52, B = 30, T = 12, top = nice(Math.max(...x0.on, ...x0.off)), st = (W - L) / M.hours.length, bw = Math.min(16, (st - 5) / 2);
+      const h = v => (H - B - T) * v / top, bar = (x, v, c) => v ? `<path d="M${x} ${H - B}v${-Math.max(0, h(v) - 3)}q0 -3 3 -3h${Math.max(0, bw - 6)}q3 0 3 3v${Math.max(0, h(v) - 3)}z" fill="${c}"/>` : '';
+      $('#hPlot').innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="시간대별 승하차">${axis(W, H, L, B, T, top)}${M.hours.map((k, i) => { const c = L + st * i + st / 2; return `<g><title>${k}시 타는 사람 ${num(x0.on[i])}명, 내리는 사람 ${num(x0.off[i])}명</title><rect x="${c - st / 2}" y="${T}" width="${st}" height="${H - B - T}" fill="transparent"/>${bar(c - bw - 1, x0.on[i], '#0B5BD3')}${bar(c + 1, x0.off[i], '#D9680B')}</g>${W > 620 || i % 3 === 0 ? `<text x="${c}" y="${H - 8}" text-anchor="middle">${k}시</text>` : ''}`; }).join('')}</svg>`;
+      const am = a => a[2] + a[3] + a[4], on = am(x0.on), off = am(x0.off);
+      $('#hSay').textContent = `${x0.name}은 아침(7~9시대)에 타는 사람 ${num(on)}명, 내리는 사람 ${num(off)}명입니다. ${on > off * 1.25 ? '사는 사람이 많은 출근 출발역에 가깝습니다.' : off > on * 1.25 ? '일하거나 공부하러 오는 도착역에 가깝습니다.' : '타고 내리는 사람이 비슷합니다.'}`;
+    };
+    $('#hSel').onchange = draw; draw(); addEventListener('resize', draw);
+  }
+}
