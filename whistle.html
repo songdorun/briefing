@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1F44">
+<title>레일휘슬 · 송도역</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1F44'/%3E%3Cpath d='M3 16h26' stroke='%23F5A200' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="bar" aria-label="메뉴"><div class="in"><a href="index.html">브리핑</a><a href="board.html">게시판</a><a href="whistle.html" aria-current="page">레일휘슬</a><a href="subscribe.html">메일 신청</a></div></nav>
+<main class="in page narrow"><h1>레일휘슬</h1><p>안전 위험요인, 고장, 개선 의견을 담당자에게 메일로 바로 전합니다. 게시판에는 공개되지 않습니다.</p><p class="msg err">지금 위험한 상황이라면 관제나 상황실에 먼저 전화해 주세요.</p>
+<form id="form"><label class="f" for="category">유형</label><select id="category"><option>안전 위험요인</option><option>시설 고장·불편</option><option>업무 개선 제안</option><option>고객 응대 사례</option><option>기타 건의</option></select><label class="f" for="place">발생 장소</label><input class="t" id="place" maxlength="60" placeholder="예: 소래포구역 2번 출구 계단"><label class="f" for="title">제목</label><input class="t" id="title" maxlength="60"><label class="f" for="content">내용</label><textarea id="content" maxlength="3000" placeholder="언제, 어디서, 무엇이, 어떤 상태인지 적어 주세요."></textarea><label class="f" for="contact">답변 받을 연락처 (선택)</label><input class="t" id="contact" maxlength="100"><p class="muted">비워 두면 익명으로 접수됩니다.</p><div class="row"><button class="btn">접수하기</button></div></form><p class="msg" id="msg" role="status"></p><div class="row"><button class="btn alt" id="again" hidden>하나 더 접수하기</button></div></main>
+<footer><div class="in">
+<a href="https://songdorun.github.io/songdo/">업무보고 자료</a><a href="https://www.youtube.com/@Songdo_official">유튜브</a><a href="https://www.instagram.com/songdo_station_official/">인스타그램</a><a href="https://litt.ly/songdo">링크 모음</a>
+<div id="foot">송도관리역</div></div></footer>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/whistle.js"></script>
+</body>
+</html>

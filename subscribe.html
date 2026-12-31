@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; font-src https://cdn.jsdelivr.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1F44">
+<title>브리핑 메일 신청·해지</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1F44'/%3E%3Cpath d='M3 16h26' stroke='%23F5A200' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="bar" aria-label="메뉴"><div class="in"><a href="index.html">브리핑</a><a href="board.html">게시판</a><a href="whistle.html">레일휘슬</a><a href="subscribe.html" aria-current="page">메일 신청</a></div></nav>
+<main class="in page narrow"><h1>브리핑 메일 신청·해지</h1><p>매일 아침 보내는 송도관리역 브리핑을 받거나 그만 받을 수 있습니다. 본인 확인을 위해 메일로 번호를 보내드립니다.</p>
+<form id="ask"><fieldset class="pick"><label><input type="radio" name="want" value="on" checked> 메일 받기</label><label><input type="radio" name="want" value="off"> 그만 받기</label></fieldset><label class="f" for="email">이메일 주소</label><input class="t" id="email" type="email" autocomplete="email" inputmode="email" placeholder="이름@korail.com"><div class="row"><button class="btn">확인 번호 받기</button></div></form>
+<form id="confirm" hidden><label class="f" for="code">메일로 받은 번호 6자리</label><input class="t code" id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><p class="muted">메일이 안 보이면 스팸함도 확인해 주세요. 번호는 10분 동안 쓸 수 있습니다.</p><div class="row"><button class="btn">확인</button><button class="btn alt" type="button" id="back">주소 다시 입력</button></div></form>
+<p class="msg" id="msg" role="status"></p></main>
+<footer><div class="in">
+<a href="https://songdorun.github.io/songdo/">업무보고 자료</a><a href="https://www.youtube.com/@Songdo_official">유튜브</a><a href="https://www.instagram.com/songdo_station_official/">인스타그램</a><a href="https://litt.ly/songdo">링크 모음</a>
+<div id="foot">송도관리역</div></div></footer>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/subscribe.js"></script>
+</body>
+</html>
