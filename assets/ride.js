@@ -1,17 +1,17 @@
 // 역별 이용객: 번호가 붙은 묶음 하나하나를 따로 빼거나 넣을 수 있습니다
 const num = v => Number(v).toLocaleString('ko-KR');
 const chg = d => d == null ? '-' : `${d > 0 ? '▲' : d < 0 ? '▼' : ''} ${Math.abs(d)}%`;
+const won = v => num(Math.round(v / 10000)) + '만원';
 const WD = '일월화수목금토';
 const block = (n, title, note, body) => `<div class="rb" id="ride${n}"><h3><i>${n}</i>${title}${note ? `<small>${note}</small>` : ''}</h3>${body}</div>`;
 const heat = (v, max) => { const t = max ? v / max : 0; return `background:rgb(${Math.round(240 - 229 * t)},${Math.round(245 - 154 * t)},${Math.round(253 - 42 * t)});color:${t > .52 ? '#fff' : '#1B2433'}`; };
-const barRow = (name, share, text) => `<tr><td><b>${esc(name)}</b></td><td class="bar-c"><i style="width:calc((100% - 86px) * ${Math.max(0, share).toFixed(3)})"></i><span>${text}</span></td></tr>`;
 
 function rideHtml(r) {
   const out = [], D = r.days || [], M = r.month, sum = d => d.t.reduce((a, b) => a + b, 0);
   const best = D.length ? D.reduce((a, d) => sum(d) > sum(a) ? d : a) : null, low = D.length ? D.reduce((a, d) => sum(d) < sum(a) ? d : a) : null;
-  out.push(block(1, '한눈에 보기', r.label, `<dl class="facts"><div><dt>12개 역 이용객</dt><dd>${num(r.total)}명</dd></div><div><dt>지난주 같은 요일보다</dt><dd>${chg(r.diff)}</dd></div>${r.avg ? `<div><dt>최근 ${r.avgDays}일 평균</dt><dd>${num(r.avg)}명</dd></div><div><dt>가장 많았던 날</dt><dd>${best.d}(${WD[best.dow]}) ${num(sum(best))}명</dd></div><div><dt>가장 적었던 날</dt><dd>${low.d}(${WD[low.dow]}) ${num(sum(low))}명</dd></div>` : ''}${r.revenue ? `<div><dt>추정 운임수입</dt><dd>${num(r.revenue)}원</dd></div>` : ''}</dl>${r.revenue ? `<p class="muted">추정 운임수입은 유료 승차 인원 × ${num(r.fare)}원으로 계산한 값이라 실제 수입과 다릅니다.</p>` : ''}`));
+  out.push(block(1, '한눈에 보기', r.label, `<dl class="facts"><div><dt>12개 역 이용객</dt><dd>${num(r.total)}명</dd></div><div><dt>지난주 같은 요일보다</dt><dd>${chg(r.diff)}</dd></div>${r.avg ? `<div><dt>최근 ${r.avgDays}일 평균</dt><dd>${num(r.avg)}명</dd></div><div><dt>가장 많았던 날</dt><dd>${best.d}(${WD[best.dow]}) ${num(sum(best))}명</dd></div><div><dt>가장 적었던 날</dt><dd>${low.d}(${WD[low.dow]}) ${num(sum(low))}명</dd></div>` : ''}${r.free != null ? `<div><dt>무료 승차 비율</dt><dd>${r.free}%</dd></div>` : ''}${r.revenue ? `<div><dt>하루 운임 수입 (추정)</dt><dd>약 ${won(r.revenue)}</dd></div>` : ''}</dl>`));
   const max = Math.max(...r.rows.map(x => x.total));
-  out.push(block(2, '역별 승차·하차', r.label, `<div class="scroll"><table class="ride"><tr><th>역</th><th>승차</th><th>하차</th><th class="bar-h">합계</th><th>지난주 대비</th>${r.revenue ? '<th>추정 운임</th>' : ''}</tr>${r.rows.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${num(x.on)}</td><td>${num(x.off)}</td><td class="bar-c"><i style="width:calc((100% - 72px) * ${(x.total / max).toFixed(3)})"></i><span>${num(x.total)}</span></td><td>${chg(x.diff)}</td>${r.revenue ? `<td>${num(x.revenue)}원</td>` : ''}</tr>`).join('')}</table></div>`));
+  out.push(block(2, '역별 승차·하차', r.label, `<div class="scroll"><table class="ride"><tr><th>역</th><th>승차</th><th>하차</th><th class="bar-h">합계</th><th>지난주 대비</th></tr>${r.rows.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${num(x.on)}</td><td>${num(x.off)}</td><td class="bar-c"><i style="width:calc((100% - 72px) * ${(x.total / max).toFixed(3)})"></i><span>${num(x.total)}</span></td><td>${chg(x.diff)}</td></tr>`).join('')}</table></div>`));
   if (D.length) {
     out.push(block(3, '날짜별 추이', `최근 ${D.length}일`, `<label class="pickst">역 고르기 <select class="t" id="dSel"><option value="-1">12개 역 합계</option>${r.names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select></label><div class="plot" id="dPlot"></div><details><summary>표로 보기</summary><div class="scroll" id="dTab"></div></details>`));
     const g = r.names.map((_, s) => [1, 2, 3, 4, 5, 6, 0].map(w => { const x = D.filter(d => (d.hol ? 0 : d.dow) === w); return x.length ? x.reduce((a, d) => a + d.t[s], 0) / x.length : 0; }));
@@ -20,8 +20,8 @@ function rideHtml(r) {
   if (M) {
     out.push(block(5, '시간대별 붐비는 정도', `${M.label} 하루 평균 · 역마다 가장 붐비는 시간이 진한 색`, `<div class="scroll"><table class="heat small"><tr><th>역</th>${M.hours.map(h => `<th>${h}시</th>`).join('')}</tr>${M.rows.map(x => { const v = x.on.map((a, i) => a + x.off[i]), m = Math.max(...v); return `<tr><td><b>${esc(x.name)}</b></td>${v.map(a => `<td style="${heat(a, m)}">${num(a)}</td>`).join('')}</tr>`; }).join('')}</table></div>`));
     out.push(block(6, '출근역일까 퇴근역일까', `${M.label} 하루 평균 · 시간대별 타는 사람과 내리는 사람`, `<label class="pickst">역 고르기 <select class="t" id="hSel">${M.rows.map((x, i) => `<option value="${i}"${x.name === '송도역' ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label><p class="lg"><span><i style="background:#0B5BD3"></i>타는 사람</span><span><i style="background:#D9680B"></i>내리는 사람</span></p><div class="plot" id="hPlot"></div><p id="hSay" class="muted"></p>`));
-    const f = M.rows.map(x => [x.name, x.free / (x.paid + x.free)]).sort((a, b) => b[1] - a[1]);
-    out.push(block(7, '무료 승차 비율', `${M.label} · 경로·장애인 등 운임 없이 탄 비율`, `<table class="ride two-c">${f.map(x => barRow(x[0], x[1] / f[0][1], Math.round(x[1] * 100) + '%')).join('')}</table>`));
+    const top = Math.max(...r.rows.map(x => x.free || 0)), line = (n, on, x, all) => `<tr${all ? ' class="sum"' : ''}><td><b>${esc(n)}</b></td><td>${num(on)}</td><td class="bar-c"><i style="width:calc((100% - 72px) * ${(x.free / top).toFixed(3)})"></i><span>${x.free}%</span></td><td>${num(x.paidOn)}</td>${r.revenue ? `<td><b>${won(x.revenue)}</b></td>` : ''}</tr>`;
+    if (r.free != null) out.push(block(7, '무료 승차와 운임 수입', `${r.label} · 무료 비율은 ${M.label} 자료`, `<div class="scroll"><table class="ride fare"><tr><th>역</th><th>승차</th><th class="bar-h">무료 비율</th><th>유료 승차</th>${r.revenue ? '<th>수입 (추정)</th>' : ''}</tr>${line('12개 역 합계', r.rows.reduce((a, x) => a + x.on, 0), r, true)}${r.rows.map(x => line(x.name, x.on, x)).join('')}</table></div>${r.revenue ? `<p class="muted">무료 승차는 경로·장애인 등 운임 없이 탄 경우입니다. 수입은 유료 승차 인원에 1인당 ${num(r.fare)}원을 곱한 추정값이며, 거리 추가운임·환승·청소년 할인은 반영하지 않아 실제 수입과 다릅니다.</p>` : ''}`));
     const y = M.rows.filter(x => x.year != null).sort((a, b) => b.year - a.year);
     if (y.length) out.push(block(8, '작년 같은 달과 비교', `${M.label} 승하차 인원`, `<table class="ride two-c"><tr><th>역</th><th>작년보다</th></tr>${y.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${chg(x.year)}</td></tr>`).join('')}</table>`));
   }
