@@ -15,7 +15,7 @@ function newsHtml(list) {
 function rideHtml(r) {
   const max = Math.max(...r.rows.map(x => x.total));
   return `<p class="lead"><b>${num(r.total)}명</b>${r.diff == null ? '' : ` <span class="muted">지난주 같은 요일보다 ${chg(r.diff)}</span>`}${r.avg ? `<br><span class="muted">최근 ${r.avgDays}일 평균 ${num(r.avg)}명</span>` : ''}${r.revenue ? `<br><span class="muted">추정 운임수입 ${num(r.revenue)}원 (승차 인원 × ${num(r.fare)}원, 실제 수입과 다릅니다)</span>` : ''}</p>
-  <div class="scroll"><table class="ride"><tr><th>역</th><th>승차</th><th>하차</th><th class="bar-h">합계</th><th>지난주 대비</th>${r.fare ? '<th>추정 운임</th>' : ''}</tr>${r.rows.map(x => `<tr title="${esc(x.name)} 승차 ${num(x.on)}명, 하차 ${num(x.off)}명"><td><b>${esc(x.name)}</b></td><td>${num(x.on)}</td><td>${num(x.off)}</td><td class="bar-c"><i style="width:${(x.total / max * 100).toFixed(1)}%"></i><span>${num(x.total)}</span></td><td>${chg(x.diff)}</td>${r.fare ? `<td>${num(x.revenue)}원</td>` : ''}</tr>`).join('')}</table></div>
+  <div class="scroll"><table class="ride"><tr><th>역</th><th>승차</th><th>하차</th><th class="bar-h">합계</th><th>지난주 대비</th>${r.fare ? '<th>추정 운임</th>' : ''}</tr>${r.rows.map(x => `<tr title="${esc(x.name)} 승차 ${num(x.on)}명, 하차 ${num(x.off)}명"><td><b>${esc(x.name)}</b></td><td>${num(x.on)}</td><td>${num(x.off)}</td><td class="bar-c"><i style="width:calc((100% - 72px) * ${(x.total / max).toFixed(3)})"></i><span>${num(x.total)}</span></td><td>${chg(x.diff)}</td>${r.fare ? `<td>${num(x.revenue)}원</td>` : ''}</tr>`).join('')}</table></div>
   <p class="muted">교통카드 승하차 기준이며 3일 전 자료까지 공개됩니다. 자료: 서울 열린데이터광장</p>`;
 }
 const BANNERS = `<div class="bans">

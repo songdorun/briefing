@@ -84,7 +84,7 @@ footer a{margin-right:16px;display:inline-block;padding:6px 0}
 .ng li:nth-child(n+4){display:none}.ng.all li{display:list-item}
 .ride td:nth-child(n+2),.ride th:nth-child(n+2){text-align:right}
 .ride .bar-h,.ride .bar-c{text-align:left!important}
-.bar-c{min-width:190px}.bar-c i{display:inline-block;vertical-align:middle;height:14px;max-width:calc(100% - 64px);background:var(--accent);border-radius:0 4px 4px 0;margin-right:8px}
+.bar-c{min-width:190px}.bar-c i{display:inline-block;vertical-align:middle;height:14px;background:var(--accent);border-radius:0 4px 4px 0;margin-right:8px}
 .ride tr:hover td{background:var(--soft)}
 .bans{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ban{position:relative;display:flex;align-items:flex-end;min-height:232px;padding:22px;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;font-size:16px;line-height:1.5}
