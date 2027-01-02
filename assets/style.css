@@ -193,3 +193,4 @@ textarea{min-height:150px;resize:vertical;line-height:1.65}
 .hero .notice p{color:var(--ink);font-size:19px;font-weight:700;line-height:1.5}
 @media(max-width:480px){.top{gap:6px}.top div{padding:10px}.top dt,.top dd.s{font-size:13px}.top dd{font-size:17px;white-space:nowrap}.top dd.s{white-space:normal}}
 .hero .calm.no{color:#FFD27A}
+.warn.off{background:#D9F2E5;color:#0B5F42}.hero .warn.off p{color:#0B5F42;font-size:15px}
